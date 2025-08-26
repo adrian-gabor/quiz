@@ -1,32 +1,18 @@
 import { useCallback, useState } from "react"
 import QUESTIONS from '../questions.js'
 import completeImg from '../assets/quiz-complete.png'
-import QuestionTimer from "./QuestionTimer.jsx";
-import Answers from "./Answers.jsx";
+import Question from "./Question.jsx";
 
 export default function Quiz() {
 
     const [userAnswer, setUserAnswer] = useState([])
-    const [answerState, setAnswerState] = useState('');
-    const activeQuestionIndex = answerState === '' ? userAnswer.length : userAnswer.length - 1;
+    const activeQuestionIndex = userAnswer.length;
     const quizIsComplete = activeQuestionIndex === QUESTIONS.length;
-    const TIMER = 10000;
+
 
     const handleSelectAnswer = useCallback(function handleSelectAnswer(answer) {
-
-        setAnswerState('answered');
         setUserAnswer((prevAnswers) => [...prevAnswers, answer]);
-        setTimeout(() => {
-            if (answer === QUESTIONS[activeQuestionIndex].answers[0]) {
-                setAnswerState('correct');
-            } else {
-                setAnswerState('wrong');
-            }
-            setTimeout(() => {
-                setAnswerState('')
-            }, 2000)
-        }, 1000);
-    }, [activeQuestionIndex]);
+    }, []);
 
     const handleSkipQuestion = useCallback(() => { handleSelectAnswer(null) }, [handleSelectAnswer]);
 
@@ -43,17 +29,12 @@ export default function Quiz() {
 
     return (
         <div id="quiz">
-            <div id="question">
-                <QuestionTimer key={activeQuestionIndex} timeout={TIMER} onTimeout={handleSkipQuestion} />
-                <h2>{QUESTIONS[activeQuestionIndex].text}</h2>
-                <Answers
-                    key={activeQuestionIndex}
-                    answers={QUESTIONS[activeQuestionIndex].answers}
-                    selectedAnswer={userAnswer[activeQuestionIndex.length - 1]}
-                    answerState={answerState}
-                    onSelect={handleSelectAnswer}
-                />
-            </div>
+            <Question
+                key={activeQuestionIndex}
+                index={activeQuestionIndex}
+                onSelectAnswer={handleSelectAnswer}
+                onSkipAnswer={handleSkipQuestion}
+            />
         </div>
     );
 }
